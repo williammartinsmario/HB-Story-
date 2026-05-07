@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HB Story | Controle de Estoque e Vendas</title>
+  <style>
+    :root {
+      --azul: #0b1f3a;
+      --azul2: #0f3d73;
+      --azul3: #1e3a8a;
+      --dourado: #d4af37;
+      --verde: #16a34a;
+      --vermelho: #dc2626;
+      --cinza: #64748b;
+      --fundo: #eef2f7;
+      --borda: #e5e7eb;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: #172033;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--azul3), var(--azul));
+      color: white;
+      padding: 24px 16px;
+      text-align: center;
+      border-bottom: 3px solid var(--dourado);
+    }
+
+    header .brand {
+      margin: 0;
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffd700;
+      text-shadow: 0 2px 6px rgba(0,0,0,.55);
+    }
+
+    header h1 {
+      margin: 6px 0 0;
+      font-size: 24px;
+    }
+
+    header p {
+      margin: 7px 0 0;
+      color: #e5e7eb;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 18px auto 40px;
+      padding: 0 14px;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(238,242,247,.96);
+      padding: 10px 0;
+      backdrop-filter: blur(6px);
+    }
+
+    .menu button {
+      border: none;
+      background: var(--azul2);
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 8px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 12px rgba(15,61,115,.12);
+    }
+
+    .menu button.active {
+      background: var(--dourado);
+      color: var(--azul);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 18px;
+      padding: 18px;
+      margin: 14px 0;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      color: var(--azul2);
+      font-size: 22px;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      color: var(--azul2);
+      font-size: 17px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    input, select, button, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15,61,115,.25);
+      border-color: var(--azul2);
+    }
+
+    button {
+      background: var(--azul2);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    button:hover { opacity: .94; }
+
+    .btn-green { background: var(--verde); }
+    .btn-red { background: var(--vermelho); }
+    .btn-gold { background: var(--dourado); color: var(--azul); }
+    .btn-gray { background: #94a3b8; }
+    .btn-purple { background: #9333ea; }
+    .btn-whats { background: #22c55e; }
+    .btn-small { padding: 8px 10px; font-size: 12px; border-radius: 9px; }
+
+    .hidden { display: none !important; }
+
+    .help-box {
+      background: #f8fafc;
+      border: 1px solid #dbe3ee;
+      border-radius: 16px;
+      padding: 13px;
+      color: #334155;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .small-text {
+      font-size: 13px;
+      color: var(--cinza);
+      line-height: 1.45;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .summary-box {
+      background: linear-gradient(135deg, var(--azul2), var(--azul3));
+      color: #fff;
+      padding: 15px;
+      border-radius: 16px;
+      min-height: 88px;
+    }
+
+    .summary-box span {
+      display: block;
+      font-size: 12px;
+      opacity: .9;
+      line-height: 1.2;
+    }
+
+    .summary-box strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 21px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--borda);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--borda);
+      text-align: left;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--azul2);
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      white-space: nowrap;
+    }
+
+    tr:hover { background: #f8fafc; }
+
+    .tag {
+      display: inline-block;
+      background: var(--azul);
+      color: #ffd700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .status-ok { color: #15803d; font-weight: 800; }
+    .status-warn { color: #92400e; font-weight: 800; }
+    .status-danger { color: #dc2626; font-weight: 800; }
+
+    .price-alert {
+      padding: 13px;
+      border-radius: 14px;
+      font-weight: 800;
+      margin-top: 12px;
+      line-height: 1.45;
+    }
+
+    .price-good { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .price-low { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .price-loss { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .product-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .product-option {
+      background: #f8fafc;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.35;
+      box-shadow: none;
+    }
+
+    .product-option strong {
+      display: block;
+      color: var(--azul2);
+      margin-bottom: 5px;
+      font-size: 14px;
+    }
+
+    .product-option small {
+      color: #475569;
+      font-size: 12px;
+    }
+
+    .product-option.active {
+      border: 2px solid var(--azul2);
+      background: #eff6ff;
+    }
+
+    .empty-state {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .actions-dropdown {
+      position: relative;
+      display: inline-block;
+      min-width: 98px;
+    }
+
+    .actions-dropdown summary {
+      list-style: none;
+      background: var(--azul2);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .actions-dropdown summary::-webkit-details-marker { display: none; }
+
+    .actions-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--borda);
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 160px;
+      box-shadow: 0 12px 24px rgba(0,0,0,.18);
+      z-index: 30;
+    }
+
+    .actions-menu button {
+      padding: 9px;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .mobile-list { display: none; }
+
+    .mobile-item {
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+      line-height: 1.5;
+    }
+
+    .mobile-item strong { color: var(--azul2); }
+
+    details.sub-card {
+      background: #f8fafc;
+      border: 1px solid var(--borda);
+      border-radius: 16px;
+      padding: 13px;
+      margin-top: 14px;
+    }
+
+    details.sub-card summary {
+      cursor: pointer;
+      font-weight: 900;
+      color: var(--azul2);
+    }
+
+    .size-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .size-pill {
+      background: var(--azul);
+      color: #ffd700;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .file-label {
+      background: #2563eb;
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 900;
+      cursor: pointer;
+      display: block;
+    }
+
+    .file-label input { display: none; }
+
+    @media (max-width: 768px) {
+      header .brand { font-size: 38px; }
+      header h1 { font-size: 19px; }
+      .container { margin-top: 0; padding: 0 10px 24px; }
+      .menu { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .menu button { padding: 10px 6px; font-size: 12px; }
+      .card { padding: 14px; border-radius: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .summary-box { padding: 12px; min-height: 82px; }
+      .summary-box strong { font-size: 17px; }
+      .desktop-table { display: none; }
+      .mobile-list { display: block; }
+      .product-picker { grid-template-columns: 1fr; }
+      .actions-dropdown { width: 100%; }
+      .actions-dropdown summary { width: 100%; }
+      .actions-menu { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">HB Story</div>
+    <h1>Controle de Estoque, Vendas e Recebimentos</h1>
+    <p>Estoque por tamanho, recibo no WhatsApp, cobrança e backup</p>
+  </header>
+
+  <div class="container">
+    <nav class="menu">
+      <button id="menuInicio" onclick="mostrarAba('inicio')">Início</button>
+      <button id="menuEstoque" onclick="mostrarAba('estoque')">Estoque</button>
+      <button id="menuClientes" onclick="mostrarAba('clientes')">Clientes</button>
+      <button id="menuTamanhos" onclick="mostrarAba('tamanhos')">Tamanhos</button>
+      <button id="menuBackup" onclick="mostrarAba('backup')">Backup</button>
+    </nav>
+
+    <section id="abaInicio">
+      <div class="summary">
+        <div class="summary-box"><span>Total investido no estoque</span><strong id="homeInvestido">R$ 0,00</strong></div>
+        <div class="summary-box"><span>Valor de venda em estoque</span><strong id="homeVendaEstoque">R$ 0,00</strong></div>
+        <div class="summary-box"><span>Valor a receber</span><strong id="homeReceber">R$ 0,00</strong></div>
+        <div class="summary-box"><span>Pagamentos vencidos</span><strong id="homeVencidos">0</strong></div>
+        <div class="summary-box"><span>Estoque baixo</span><strong id="homeEstoqueBaixo">0</strong></div>
+        <div class="summary-box"><span>Lucro previsto em estoque</span><strong id="homeLucroEstoque">R$ 0,00</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Ações rápidas</h2>
+        <div class="quick-actions">
+          <button class="btn-green" onclick="mostrarAba('clientes'); abrirCadastroCliente()">Nova venda</button>
+          <button class="btn-gold" onclick="mostrarAba('estoque'); focarCadastroMercadoria()">Cadastrar mercadoria</button>
+          <button onclick="mostrarAba('clientes')">Ver clientes</button>
+          <button class="btn-purple" onclick="mostrarAba('backup')">Backup / CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pagamentos que precisam de atenção</h2>
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr><th>Cliente</th><th>Contato</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="homeAlertasTabela"></tbody>
+          </table>
+        </div>
+        <div id="homeAlertasMobile" class="mobile-list"></div>
+      </div>
+    </section>
+
+    <section id="abaEstoque" class="hidden">
+      <div class="card" id="cardCadastroMercadoria">
+        <h2>Adicionar / Editar Mercadoria</h2>
+        <div class="help-box">
+          <strong>Cadastre cada produto por tamanho.</strong><br>
+          Exemplo: Tênis casual branco | Tam. 40 | Estoque 2.<br>
+          Se tiver Tam. 41, cadastre outra linha. Assim o sistema baixa o estoque do tamanho certo quando vender.
+        </div>
+
+        <div class="grid">
+          <input type="hidden" id="editMercadoriaId" />
+
+          <div class="field full">
+            <label for="nome">Produto / Modelo</label>
+            <input type="text" id="nome" placeholder="Ex: Tênis casual branco" />
+          </div>
+
+          <div class="field">
+            <label for="tipo">Categoria</label>
+            <select id="tipo" onchange="atualizarSelectTamanhoMercadoria()"></select>
+          </div>
+
+          <div class="field">
+            <label for="tamanhoMercadoria">Tamanho</label>
+            <select id="tamanhoMercadoria"></select>
+          </div>
+
+          <div class="field">
+            <label for="precoCompra">Custo da peça</label>
+            <input type="number" id="precoCompra" step="0.01" placeholder="Ex: 80,00" oninput="calcularPrecoCadastro()" />
+          </div>
+
+          <div class="field">
+            <label for="precoVenda">Preço de venda</label>
+            <input type="number" id="precoVenda" step="0.01" placeholder="Ex: 149,90" oninput="calcularPrecoCadastro()" />
+          </div>
+
+          <div class="field">
+            <label for="margemCadastro">Margem</label>
+            <input type="text" id="margemCadastro" readonly placeholder="Automático" />
+          </div>
+
+          <div class="field">
+            <label for="markupCadastro">Markup</label>
+            <input type="text" id="markupCadastro" readonly placeholder="Automático" />
+          </div>
+
+          <div class="field">
+            <label for="lucroCadastro">Lucro por peça</label>
+            <input type="number" id="lucroCadastro" step="0.01" readonly placeholder="Automático" />
+          </div>
+
+          <div class="field">
+            <label for="precoSugeridoCadastro">Preço sugerido 40%</label>
+            <input type="number" id="precoSugeridoCadastro" step="0.01" readonly placeholder="Automático" />
+          </div>
+
+          <div class="field">
+            <label for="quantidade">Quantidade disponível</label>
+            <input type="number" id="quantidade" min="0" placeholder="Ex: 5" />
+          </div>
+
+          <div class="field">
+            <label for="vendaSemanal">Venda semanal prevista</label>
+            <input type="number" id="vendaSemanal" min="0" placeholder="Ex: 2" />
+          </div>
+
+          <button type="button" class="btn-gold" onclick="usarPrecoSugeridoCadastro()">Usar preço sugerido</button>
+          <button class="btn-green" onclick="salvarMercadoria()" id="btnSalvarMercadoria">Salvar mercadoria</button>
+          <button class="btn-gray" onclick="limparFormularioMercadoria()">Limpar</button>
+        </div>
+
+        <div id="alertaCadastroPreco" class="price-alert hidden"></div>
+
+        <details class="sub-card">
+          <summary>Gerenciar categorias</summary>
+          <div class="grid" style="margin-top:12px;">
+            <div class="field">
+              <label for="novoTipo">Nova categoria</label>
+              <input type="text" id="novoTipo" placeholder="Ex: Boné, Jaqueta, Short" />
+            </div>
+            <button onclick="adicionarTipo()">Adicionar categoria</button>
+            <button class="btn-red" onclick="removerTipo()">Remover categoria selecionada</button>
+          </div>
+          <p class="small-text">Use somente quando precisar criar ou remover categorias.</p>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Subir Estoque em Produto Existente</h2>
+        <p class="small-text">Use esta parte quando você comprou mais unidades de um produto/tamanho que já existe.</p>
+        <div class="grid">
+          <div class="field full">
+            <label for="produtoEntrada">Produto existente</label>
+            <select id="produtoEntrada"></select>
+          </div>
+
+          <div class="field">
+            <label for="quantidadeEntrada">Quantidade comprada</label>
+            <input type="number" id="quantidadeEntrada" min="1" placeholder="Ex: 5" oninput="calcularGastosCompra()" />
+          </div>
+
+          <div class="field">
+            <label for="valorTotalEntrada">Valor total da compra</label>
+            <input type="number" id="valorTotalEntrada" step="0.01" placeholder="Ex: 400,00" oninput="calcularValorUnitarioEntrada()" />
+          </div>
+
+          <div class="field">
+            <label for="gastoFrete">Frete / transporte</label>
+            <input type="number" id="gastoFrete" step="0.01" placeholder="Opcional" oninput="calcularGastosCompra()" />
+          </div>
+
+          <div class="field">
+            <label for="gastoCombustivel">Combustível</label>
+            <input type="number" id="gastoCombustivel" step="0.01" placeholder="Opcional" oninput="calcularGastosCompra()" />
+          </div>
+
+          <div class="field">
+            <label for="gastoEmbalagem">Embalagens / sacolas</label>
+            <input type="number" id="gastoEmbalagem" step="0.01" placeholder="Opcional" oninput="calcularGastosCompra()" />
+          </div>
+
+          <div class="field">
+            <label for="gastoTaxas">Taxas / outros gastos</label>
+            <input type="number" id="gastoTaxas" step="0.01" placeholder="Opcional" oninput="calcularGastosCompra()" />
+          </div>
+
+          <div class="field">
+            <label for="gastoTotalCompra">Total de gastos</label>
+            <input type="number" id="gastoTotalCompra" step="0.01" readonly />
+          </div>
+
+          <div class="field">
+            <label for="custoTotalComGastos">Compra + gastos</label>
+            <input type="number" id="custoTotalComGastos" step="0.01" readonly />
+          </div>
+
+          <div class="field">
+            <label for="valorCompraUnitEntrada">Custo unitário real</label>
+            <input type="number" id="valorCompraUnitEntrada" step="0.01" readonly />
+          </div>
+
+          <div class="field">
+            <label for="valorVendaUnitEntrada">Preço de venda unitário</label>
+            <input type="number" id="valorVendaUnitEntrada" step="0.01" placeholder="Ex: 149,90" oninput="calcularMargemEntrada()" />
+          </div>
+
+          <div class="field">
+            <label for="margemEntrada">Margem</label>
+            <input type="text" id="margemEntrada" readonly />
+          </div>
+
+          <div class="field">
+            <label for="markupEntrada">Markup</label>
+            <input type="text" id="markupEntrada" readonly />
+          </div>
+
+          <div class="field">
+            <label for="precoSugerido40">Preço sugerido 40%</label>
+            <input type="number" id="precoSugerido40" step="0.01" readonly />
+          </div>
+
+          <div class="field">
+            <label for="lucroPorPecaEntrada">Lucro por peça</label>
+            <input type="number" id="lucroPorPecaEntrada" step="0.01" readonly />
+          </div>
+
+          <div class="field">
+            <label for="lucroTotalEntrada">Lucro total previsto</label>
+            <input type="number" id="lucroTotalEntrada" step="0.01" readonly />
+          </div>
+
+          <button class="btn-green" onclick="adicionarEstoque()">Subir estoque</button>
+          <button class="btn-gray" onclick="limparEntradaEstoque()">Limpar entrada</button>
+        </div>
+        <div id="alertaPrecificacao" class="price-alert hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>Lista de Mercadorias</h2>
+        <div class="grid">
+          <input type="text" id="busca" placeholder="Buscar produto" oninput="renderizarMercadorias()" />
+          <select id="filtroTipo" onchange="renderizarMercadorias()"></select>
+          <select id="filtroEstoque" onchange="renderizarMercadorias()">
+            <option value="todos">Todos os estoques</option>
+            <option value="disponivel">Com estoque</option>
+            <option value="baixo">Estoque baixo</option>
+            <option value="zerado">Estoque zerado</option>
+          </select>
+        </div>
+
+        <div class="table-wrap desktop-table" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Produto</th><th>Categoria</th><th>Tam.</th><th>Custo</th><th>Venda</th><th>Lucro</th><th>Margem</th><th>Estoque</th><th>Status</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaMercadorias"></tbody>
+          </table>
+        </div>
+        <div id="mercadoriasMobile" class="mobile-list"></div>
+      </div>
+    </section>
+
+    <section id="abaClientes" class="hidden">
+      <div class="card">
+        <h2>Clientes e Vendas</h2>
+        <div class="quick-actions">
+          <button class="btn-green" onclick="abrirCadastroCliente()">Nova venda</button>
+          <button onclick="renderizarClientes()">Atualizar lista</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="formClienteCard">
+        <h2>Cadastro de Cliente / Compra</h2>
+        <p class="small-text">Escolha o produto direto da lista do estoque. Só aparecem mercadorias com quantidade disponível.</p>
+
+        <div class="grid">
+          <input type="hidden" id="editClienteId" />
+
+          <div class="field">
+            <label for="clienteNome">Nome do cliente</label>
+            <input type="text" id="clienteNome" placeholder="Ex: William" />
+          </div>
+
+          <div class="field">
+            <label for="clienteContato">WhatsApp do cliente</label>
+            <input type="text" id="clienteContato" placeholder="Ex: 19999999999" />
+          </div>
+
+          <div class="field">
+            <label for="clienteDataCompra">Data da compra</label>
+            <input type="date" id="clienteDataCompra" />
+          </div>
+
+          <div class="field">
+            <label for="clienteDataVencimento">Vencimento do pagamento</label>
+            <input type="date" id="clienteDataVencimento" />
+          </div>
+
+          <div class="field full">
+            <label for="clienteMercadoria">Mercadoria comprada</label>
+            <select id="clienteMercadoria" onchange="preencherVendaCliente()"></select>
+            <input type="text" id="buscaProdutoVenda" placeholder="Buscar produto no estoque" oninput="renderizarProdutosVenda()" />
+            <div id="listaProdutosVenda" class="product-picker"></div>
+          </div>
+
+          <div class="field">
+            <label for="clienteQuantidade">Quantidade vendida</label>
+            <input type="number" id="clienteQuantidade" min="1" value="1" oninput="calcularVendaCliente()" />
+          </div>
+
+          <div class="field">
+            <label for="clienteTipoModelo">Modelo / observação</label>
+            <input type="text" id="clienteTipoModelo" placeholder="Ex: Tênis Nike preto" />
+          </div>
+
+          <div class="field">
+            <label for="clienteValorPagar">Valor total</label>
+            <input type="number" id="clienteValorPagar" step="0.01" oninput="calcularRestanteCliente()" />
+          </div>
+
+          <div class="field">
+            <label for="clienteValorPago">Valor pago</label>
+            <input type="number" id="clienteValorPago" step="0.01" oninput="calcularRestanteCliente()" />
+          </div>
+
+          <div class="field">
+            <label for="clienteValorReceber">Valor restante</label>
+            <input type="number" id="clienteValorReceber" step="0.01" readonly />
+          </div>
+
+          <div class="field">
+            <label for="clienteStatusPagamento">Status</label>
+            <select id="clienteStatusPagamento">
+              <option value="Pago">Pago</option>
+              <option value="Parcial">Pago parcialmente</option>
+              <option value="Pendente">Pendente</option>
+              <option value="Encomenda">Encomenda</option>
+            </select>
+          </div>
+
+          <label><input type="checkbox" id="baixarEstoqueVenda" checked /> Baixar estoque automaticamente</label>
+
+          <button class="btn-green" onclick="salvarCliente()" id="btnSalvarCliente">Salvar venda</button>
+          <button class="btn-gray" onclick="limparCliente()">Limpar</button>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-box"><span>Total vendido</span><strong id="totalClientesVendido">R$ 0,00</strong></div>
+        <div class="summary-box"><span>Total a receber</span><strong id="totalClientesReceber">R$ 0,00</strong></div>
+        <div class="summary-box"><span>Total de clientes</span><strong id="totalClientes">0</strong></div>
+        <div class="summary-box"><span>Vence hoje</span><strong id="totalVenceHoje">0</strong></div>
+        <div class="summary-box"><span>Vence em até 7 dias</span><strong id="totalVence7Dias">0</strong></div>
+        <div class="summary-box"><span>Vencidos</span><strong id="totalVencidos">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Alertas de Pagamento</h2>
+        <div class="table-wrap desktop-table">
+          <table>
+            <thead>
+              <tr><th>Cliente</th><th>Contato</th><th>Vencimento</th><th>Valor</th><th>Status</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="tabelaAlertas"></tbody>
+          </table>
+        </div>
+        <div id="alertasMobile" class="mobile-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Lista de Clientes</h2>
+        <div class="grid">
+          <input type="text" id="buscaCliente" placeholder="Buscar cliente" oninput="renderizarClientes()" />
+          <select id="filtroPagamento" onchange="renderizarClientes()">
+            <option value="todos">Todos</option>
+            <option value="Pendente">Pendentes</option>
+            <option value="Parcial">Parcial</option>
+            <option value="Pago">Pagos</option>
+            <option value="vencidos">Vencidos</option>
+          </select>
+        </div>
+
+        <div class="table-wrap desktop-table" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Cliente</th><th>Contato</th><th>Compra</th><th>Vencimento</th><th>Produto</th><th>Tam.</th><th>Qtd</th><th>Total</th><th>Pago</th><th>A receber</th><th>Status</th><th>Alerta</th><th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaClientes"></tbody>
+          </table>
+        </div>
+        <div id="clientesMobile" class="mobile-list"></div>
+      </div>
+    </section>
+
+    <section id="abaTamanhos" class="hidden">
+      <div class="card">
+        <h2>Cadastro de Tamanhos</h2>
+        <div class="help-box">
+          Esta aba controla quais tamanhos aparecem no cadastro da mercadoria. Ela não cria estoque sozinha.
+          O estoque só nasce quando você cadastra uma mercadoria com quantidade.
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="tipoTamanho">Categoria</label>
+            <select id="tipoTamanho" onchange="renderizarTamanhos()"></select>
+          </div>
+          <div class="field">
+            <label for="novoTamanho">Novo tamanho</label>
+            <input type="text" id="novoTamanho" placeholder="Ex: P, G, 40, 48" />
+          </div>
+          <button onclick="adicionarTamanho()">Adicionar tamanho</button>
+          <button class="btn-red" onclick="removerTamanho()">Remover tamanho selecionado</button>
+          <div class="field">
+            <label for="tamanhoParaRemover">Tamanho para remover</label>
+            <select id="tamanhoParaRemover"></select>
+          </div>
+        </div>
+        <div id="listaTamanhos" class="size-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Padrões</h2>
+        <p class="small-text">
+          Camiseta/geral: PP, P, M, G, GG, XG, XGG.<br>
+          Calça: 30 ao 62.<br>
+          Tênis: 30 ao 48.
+        </p>
+        <button class="btn-purple" onclick="restaurarTamanhosPadrao()">Restaurar tamanhos padrão</button>
+      </div>
+    </section>
+
+    <section id="abaBackup" class="hidden">
+      <div class="card">
+        <h2>Backup e CSV</h2>
+        <div class="help-box">
+          <strong>Backup JSON:</strong> melhor para guardar segurança completa do sistema.<br>
+          <strong>CSV:</strong> melhor para abrir no Excel ou Google Planilhas e subir novamente depois.
+        </div>
+
+        <div class="grid">
+          <button class="btn-green" onclick="exportarCSV()">Gerar CSV</button>
+          <label class="file-label">
+            Subir CSV novamente
+            <input type="file" accept=".csv,text/csv" onchange="importarCSV(event)" />
+          </label>
+          <button class="btn-purple" onclick="exportarBackup()">Baixar backup completo</button>
+          <label class="file-label">
+            Restaurar backup JSON
+            <input type="file" accept=".json,application/json" onchange="importarBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      tipos: 'tipos',
+      tamanhos: 'tamanhosPorTipo',
+      mercadorias: 'mercadorias',
+      clientes: 'clientes'
+    };
+
+    const tamanhosPadrao = {
+      'Camiseta': ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG'],
+      'Calça': ['30', '32', '34', '36', '38', '40', '42', '44', '46', '48', '50', '52', '54', '56', '58', '60', '61', '62'],
+      'Tênis': Array.from({ length: 19 }, (_, i) => String(i + 30))
+    };
+
+    let tipos = carregarJSON(STORAGE_KEYS.tipos, ['Camiseta', 'Calça', 'Tênis']);
+    let tamanhosPorTipo = carregarJSON(STORAGE_KEYS.tamanhos, structuredCloneSafe(tamanhosPadrao));
+    let mercadorias = carregarJSON(STORAGE_KEYS.mercadorias, []);
+    let clientes = carregarJSON(STORAGE_KEYS.clientes, []);
+
+    function qs(id) {
+      return document.getElementById(id);
+    }
+
+    function carregarJSON(chave, padrao) {
+      try {
+        const valor = localStorage.getItem(chave);
+        return valor ? JSON.parse(valor) : padrao;
+      } catch {
+        return padrao;
+      }
+    }
+
+    function structuredCloneSafe(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function uid(prefixo) {
+      return `${prefixo}_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function escapeHTML(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function normalizarNumero(valor) {
+      const n = Number(String(valor ?? '').replace(',', '.'));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizarInteiro(valor) {
+      const n = parseInt(normalizarNumero(valor));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function hojeISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function salvarTudo() {
+      localStorage.setItem(STORAGE_KEYS.tipos, JSON.stringify(tipos));
+      localStorage.setItem(STORAGE_KEYS.tamanhos, JSON.stringify(tamanhosPorTipo));
+      localStorage.setItem(STORAGE_KEYS.mercadorias, JSON.stringify(mercadorias));
+      localStorage.setItem(STORAGE_KEYS.clientes, JSON.stringify(clientes));
+    }
+
+    function normalizarDados() {
+      tipos = [...new Set((tipos || ['Camiseta', 'Calça', 'Tênis']).filter(Boolean))];
+
+      tipos.forEach(tipo => {
+        if (!tamanhosPorTipo[tipo]) {
+          tamanhosPorTipo[tipo] = tamanhosPadrao[tipo] ? [...tamanhosPadrao[tipo]] : ['Único', 'P', 'M', 'G', 'GG'];
+        }
+      });
+
+      mercadorias = (mercadorias || []).map((item, index) => {
+        const tipo = item.tipo || item.categoria || 'Sem categoria';
+        if (!tipos.includes(tipo)) tipos.push(tipo);
+        if (!tamanhosPorTipo[tipo]) tamanhosPorTipo[tipo] = tamanhosPadrao[tipo] ? [...tamanhosPadrao[tipo]] : ['Único', 'P', 'M', 'G', 'GG'];
+
+        const tamanho = String(item.tamanho || item.tamanhoCompra || 'Único');
+        if (!tamanhosPorTipo[tipo].includes(tamanho)) tamanhosPorTipo[tipo].push(tamanho);
+
+        return {
+          id: item.id || uid('merc'),
+          nome: item.nome || item.mercadoria || `Produto ${index + 1}`,
+          tipo,
+          tamanho,
+          precoCompra: Number(item.precoCompra || item.custo || 0),
+          precoVenda: Number(item.precoVenda || item.venda || 0),
+          quantidade: normalizarInteiro(item.quantidade),
+          vendaSemanal: normalizarInteiro(item.vendaSemanal),
+          createdAt: item.createdAt || new Date().toISOString(),
+          updatedAt: item.updatedAt || new Date().toISOString()
+        };
+      });
+
+      clientes = (clientes || []).map((c, index) => {
+        let mercadoria = null;
+
+        if (c.mercadoriaId) {
+          mercadoria = mercadorias.find(m => m.id === c.mercadoriaId);
+        }
+
+        if (!mercadoria && c.mercadoriaIndex !== undefined && mercadorias[c.mercadoriaIndex]) {
+          mercadoria = mercadorias[c.mercadoriaIndex];
+        }
+
+        const quantidade = normalizarInteiro(c.quantidade) || 1;
+        const valorPagar = Number(c.valorPagar || 0);
+        const valorPago = Number(c.valorPago || Math.max(valorPagar - Number(c.valorReceber || 0), 0));
+        const valorReceber = Math.max(valorPagar - valorPago, 0);
+
+        return {
+          id: c.id || uid('cli'),
+          nome: c.nome || `Cliente ${index + 1}`,
+          contato: c.contato || '',
+          dataCompra: c.dataCompra || hojeISO(),
+          dataVencimento: c.dataVencimento || '',
+          mercadoriaId: c.mercadoriaId || (mercadoria ? mercadoria.id : ''),
+          mercadoria: c.mercadoria || (mercadoria ? `${mercadoria.nome} - ${mercadoria.tipo}` : ''),
+          tamanhoCompra: c.tamanhoCompra || (mercadoria ? mercadoria.tamanho : ''),
+          quantidade,
+          tipoModelo: c.tipoModelo || '',
+          valorPagar,
+          valorPago,
+          valorReceber,
+          status: c.status || (valorReceber <= 0 ? 'Pago' : valorPago > 0 ? 'Parcial' : 'Pendente'),
+          custoTotal: Number(c.custoTotal || (mercadoria ? mercadoria.precoCompra * quantidade : 0)),
+          lucroReal: Number(c.lucroReal || (valorPagar - Number(c.custoTotal || 0))),
+          estoqueBaixado: Boolean(c.estoqueBaixado),
+          createdAt: c.createdAt || new Date().toISOString()
+        };
+      });
+
+      salvarTudo();
+    }
+
+    function mostrarAba(aba) {
+      ['Inicio', 'Estoque', 'Clientes', 'Tamanhos', 'Backup'].forEach(nome => {
+        qs(`aba${nome}`).classList.toggle('hidden', nome.toLowerCase() !== aba);
+        qs(`menu${nome}`).classList.toggle('active', nome.toLowerCase() === aba);
+      });
+      renderizarTudo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function abrirCadastroCliente() {
+      qs('formClienteCard').classList.remove('hidden');
+      if (!qs('clienteDataCompra').value) qs('clienteDataCompra').value = hojeISO();
+      renderizarProdutosVenda();
+      setTimeout(() => qs('clienteNome')?.focus(), 150);
+    }
+
+    function focarCadastroMercadoria() {
+      setTimeout(() => qs('nome')?.focus(), 150);
+    }
+
+    function calcularResumo() {
+      let totalInvestido = 0;
+      let valorVendaEstoque = 0;
+      let lucroEstoque = 0;
+      let estoqueBaixo = 0;
+
+      mercadorias.forEach(item => {
+        const qtd = Number(item.quantidade || 0);
+        const custo = Number(item.precoCompra || 0);
+        const venda = Number(item.precoVenda || 0);
+        totalInvestido += custo * qtd;
+        valorVendaEstoque += venda * qtd;
+        lucroEstoque += (venda - custo) * qtd;
+        if (qtd > 0 && qtd <= Math.max(1, Number(item.vendaSemanal || 0))) estoqueBaixo++;
+      });
+
+      let totalVendido = 0;
+      let totalReceber = 0;
+      let vencidos = 0;
+      let venceHoje = 0;
+      let vence7 = 0;
+
+      clientes.forEach(c => {
+        totalVendido += Number(c.valorPagar || 0);
+        totalReceber += Number(c.valorReceber || 0);
+        const alerta = verificarVencimento(c.dataVencimento, c.valorReceber, c.status);
+        if (alerta === 'Vencido') vencidos++;
+        if (alerta === 'Vence hoje') venceHoje++;
+        if (alerta === 'Vence em até 7 dias') vence7++;
+      });
+
+      return { totalInvestido, valorVendaEstoque, lucroEstoque, estoqueBaixo, totalVendido, totalReceber, vencidos, venceHoje, vence7 };
+    }
+
+    function renderizarResumo() {
+      const r = calcularResumo();
+
+      qs('homeInvestido').textContent = formatarMoeda(r.totalInvestido);
+      qs('homeVendaEstoque').textContent = formatarMoeda(r.valorVendaEstoque);
+      qs('homeReceber').textContent = formatarMoeda(r.totalReceber);
+      qs('homeVencidos').textContent = r.vencidos;
+      qs('homeEstoqueBaixo').textContent = r.estoqueBaixo;
+      qs('homeLucroEstoque').textContent = formatarMoeda(r.lucroEstoque);
+
+      qs('totalClientesVendido').textContent = formatarMoeda(r.totalVendido);
+      qs('totalClientesReceber').textContent = formatarMoeda(r.totalReceber);
+      qs('totalClientes').textContent = clientes.length;
+      qs('totalVencidos').textContent = r.vencidos;
+      qs('totalVenceHoje').textContent = r.venceHoje;
+      qs('totalVence7Dias').textContent = r.vence7;
+    }
+
+    function atualizarTipos() {
+      const selectTipo = qs('tipo');
+      const filtroTipo = qs('filtroTipo');
+      const tipoTamanho = qs('tipoTamanho');
+
+      if (selectTipo) selectTipo.innerHTML = '';
+      if (filtroTipo) filtroTipo.innerHTML = '<option value="Todos">Todas as categorias</option>';
+      if (tipoTamanho) tipoTamanho.innerHTML = '';
+
+      tipos.forEach(tipo => {
+        const safe = escapeHTML(tipo);
+        if (selectTipo) selectTipo.innerHTML += `<option value="${safe}">${safe}</option>`;
+        if (filtroTipo) filtroTipo.innerHTML += `<option value="${safe}">${safe}</option>`;
+        if (tipoTamanho) tipoTamanho.innerHTML += `<option value="${safe}">${safe}</option>`;
+      });
+
+      atualizarSelectTamanhoMercadoria();
+      renderizarTamanhos();
+    }
+
+    function atualizarSelectTamanhoMercadoria() {
+      const tipo = qs('tipo')?.value;
+      const select = qs('tamanhoMercadoria');
+      if (!select) return;
+
+      const tamanhos = tamanhosPorTipo[tipo] || ['Único'];
+      select.innerHTML = '';
+      tamanhos.forEach(t => select.innerHTML += `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`);
+    }
+
+    function adicionarTipo() {
+      const novo = qs('novoTipo').value.trim();
+      if (!novo) return alert('Digite uma categoria válida.');
+      if (tipos.includes(novo)) return alert('Essa categoria já existe.');
+
+      tipos.push(novo);
+      tamanhosPorTipo[novo] = ['Único', 'P', 'M', 'G', 'GG'];
+      qs('novoTipo').value = '';
+      salvarTudo();
+      atualizarTipos();
+      alert('Categoria adicionada.');
+    }
+
+    function removerTipo() {
+      const tipo = qs('tipo').value;
+      if (!tipo) return;
+      if (mercadorias.some(item => item.tipo === tipo)) return alert('Essa categoria está em uso no estoque. Altere ou exclua as mercadorias antes.');
+      if (!confirm(`Remover a categoria ${tipo}?`)) return;
+
+      tipos = tipos.filter(t => t !== tipo);
+      delete tamanhosPorTipo[tipo];
+      salvarTudo();
+      atualizarTipos();
+    }
+
+    function renderizarTamanhos() {
+      const tipo = qs('tipoTamanho')?.value || tipos[0];
+      const lista = qs('listaTamanhos');
+      const remover = qs('tamanhoParaRemover');
+      if (!lista || !remover) return;
+
+      const tamanhos = tamanhosPorTipo[tipo] || [];
+      lista.innerHTML = tamanhos.length ? tamanhos.map(t => `<span class="size-pill">${escapeHTML(t)}</span>`).join('') : '<span class="small-text">Nenhum tamanho cadastrado.</span>';
+
+      remover.innerHTML = '';
+      tamanhos.forEach(t => remover.innerHTML += `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`);
+    }
+
+    function adicionarTamanho() {
+      const tipo = qs('tipoTamanho').value;
+      const novo = qs('novoTamanho').value.trim().toUpperCase();
+      if (!tipo) return alert('Selecione uma categoria.');
+      if (!novo) return alert('Digite um tamanho válido.');
+
+      if (!tamanhosPorTipo[tipo]) tamanhosPorTipo[tipo] = [];
+      if (tamanhosPorTipo[tipo].includes(novo)) return alert('Esse tamanho já existe nessa categoria.');
+
+      tamanhosPorTipo[tipo].push(novo);
+      tamanhosPorTipo[tipo].sort((a, b) => {
+        const na = Number(a), nb = Number(b);
+        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+        return a.localeCompare(b, 'pt-BR', { numeric: true });
+      });
+
+      qs('novoTamanho').value = '';
+      salvarTudo();
+      atualizarTipos();
+      renderizarTamanhos();
+    }
+
+    function removerTamanho() {
+      const tipo = qs('tipoTamanho').value;
+      const tamanho = qs('tamanhoParaRemover').value;
+      if (!tipo || !tamanho) return;
+
+      if (mercadorias.some(item => item.tipo === tipo && item.tamanho === tamanho)) {
+        return alert('Esse tamanho está em uso no estoque. Altere ou exclua a mercadoria antes.');
+      }
+
+      if (!confirm(`Remover o tamanho ${tamanho} da categoria ${tipo}?`)) return;
+      tamanhosPorTipo[tipo] = (tamanhosPorTipo[tipo] || []).filter(t => t !== tamanho);
+      salvarTudo();
+      atualizarTipos();
+      renderizarTamanhos();
+    }
+
+    function restaurarTamanhosPadrao() {
+      if (!confirm('Restaurar tamanhos padrão? Isso não apaga estoque nem clientes.')) return;
+      tipos.forEach(tipo => {
+        if (tamanhosPadrao[tipo]) tamanhosPorTipo[tipo] = [...tamanhosPadrao[tipo]];
+        else if (!tamanhosPorTipo[tipo]?.length) tamanhosPorTipo[tipo] = ['Único', 'P', 'M', 'G', 'GG'];
+      });
+      salvarTudo();
+      atualizarTipos();
+      renderizarTamanhos();
+    }
+
+    function calcularPrecoCadastro() {
+      const compra = normalizarNumero(qs('precoCompra').value);
+      const venda = normalizarNumero(qs('precoVenda').value);
+      const alerta = qs('alertaCadastroPreco');
+
+      qs('precoSugeridoCadastro').value = compra > 0 ? (compra / 0.60).toFixed(2) : '';
+
+      if (compra <= 0 || venda <= 0) {
+        ['margemCadastro', 'markupCadastro', 'lucroCadastro'].forEach(id => qs(id).value = '');
+        alerta.classList.add('hidden');
+        return;
+      }
+
+      const lucro = venda - compra;
+      const margem = venda > 0 ? (lucro / venda) * 100 : 0;
+      const markup = compra > 0 ? (lucro / compra) * 100 : 0;
+
+      qs('lucroCadastro').value = lucro.toFixed(2);
+      qs('margemCadastro').value = `${margem.toFixed(1)}%`;
+      qs('markupCadastro').value = `${markup.toFixed(1)}%`;
+
+      alerta.classList.remove('hidden', 'price-good', 'price-low', 'price-loss');
+
+      if (lucro < 0) {
+        alerta.classList.add('price-loss');
+        alerta.innerHTML = `⚠️ <strong>PREJUÍZO:</strong> venda abaixo do custo. Perda por peça: ${formatarMoeda(Math.abs(lucro))}.`;
+      } else if (margem < 20) {
+        alerta.classList.add('price-low');
+        alerta.innerHTML = `⚠️ <strong>Margem baixa:</strong> lucro ${formatarMoeda(lucro)}, margem ${margem.toFixed(1)}% e markup ${markup.toFixed(1)}%.`;
+      } else {
+        alerta.classList.add('price-good');
+        alerta.innerHTML = `✅ <strong>Preço OK:</strong> lucro ${formatarMoeda(lucro)}, margem ${margem.toFixed(1)}% e markup ${markup.toFixed(1)}%.`;
+      }
+    }
+
+    function usarPrecoSugeridoCadastro() {
+      const sugerido = qs('precoSugeridoCadastro').value;
+      if (!sugerido) return alert('Informe primeiro o custo da peça.');
+      qs('precoVenda').value = sugerido;
+      calcularPrecoCadastro();
+    }
+
+    function salvarMercadoria() {
+      const id = qs('editMercadoriaId').value;
+      const nome = qs('nome').value.trim();
+      const tipo = qs('tipo').value;
+      const tamanho = qs('tamanhoMercadoria').value;
+      const precoCompra = normalizarNumero(qs('precoCompra').value);
+      const precoVenda = normalizarNumero(qs('precoVenda').value);
+      const quantidade = normalizarInteiro(qs('quantidade').value);
+      const vendaSemanal = normalizarInteiro(qs('vendaSemanal').value);
+
+      if (!nome || !tipo || !tamanho || precoCompra <= 0 || precoVenda <= 0 || quantidade < 0) {
+        return alert('Preencha produto, categoria, tamanho, custo, venda e quantidade.');
+      }
+
+      if (precoVenda <= precoCompra) {
+        return alert('⚠️ O preço de venda precisa ser maior que o custo da peça.');
+      }
+
+      const margem = ((precoVenda - precoCompra) / precoVenda) * 100;
+      if (margem < 20 && !confirm('A margem está abaixo de 20%. Deseja salvar mesmo assim?')) return;
+
+      if (id) {
+        const item = mercadorias.find(m => m.id === id);
+        if (!item) return alert('Mercadoria não encontrada.');
+
+        Object.assign(item, { nome, tipo, tamanho, precoCompra, precoVenda, quantidade, vendaSemanal, updatedAt: new Date().toISOString() });
+      } else {
+        const existente = mercadorias.find(m =>
+          m.nome.toLowerCase() === nome.toLowerCase() &&
+          m.tipo === tipo &&
+          m.tamanho === tamanho
+        );
+
+        if (existente) {
+          if (!confirm('Esse produto com esse tamanho já existe. Deseja somar a quantidade ao estoque existente?')) return;
+
+          const valorAtual = existente.precoCompra * existente.quantidade;
+          const valorNovo = precoCompra * quantidade;
+          const novaQuantidade = existente.quantidade + quantidade;
+
+          existente.precoCompra = novaQuantidade > 0 ? (valorAtual + valorNovo) / novaQuantidade : precoCompra;
+          existente.precoVenda = precoVenda;
+          existente.quantidade = novaQuantidade;
+          existente.vendaSemanal = vendaSemanal;
+          existente.updatedAt = new Date().toISOString();
+        } else {
+          mercadorias.push({
+            id: uid('merc'),
+            nome,
+            tipo,
+            tamanho,
+            precoCompra,
+            precoVenda,
+            quantidade,
+            vendaSemanal,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+        }
+      }
+
+      limparFormularioMercadoria();
+      salvarTudo();
+      renderizarTudo();
+      alert('Mercadoria salva com sucesso.');
+    }
+
+    function editarMercadoria(id) {
+      const item = mercadorias.find(m => m.id === id);
+      if (!item) return;
+
+      qs('editMercadoriaId').value = item.id;
+      qs('nome').value = item.nome;
+      qs('tipo').value = item.tipo;
+      atualizarSelectTamanhoMercadoria();
+      qs('tamanhoMercadoria').value = item.tamanho;
+      qs('precoCompra').value = item.precoCompra;
+      qs('precoVenda').value = item.precoVenda;
+      qs('quantidade').value = item.quantidade;
+      qs('vendaSemanal').value = item.vendaSemanal;
+      qs('btnSalvarMercadoria').textContent = 'Atualizar mercadoria';
+      calcularPrecoCadastro();
+      mostrarAba('estoque');
+      setTimeout(() => qs('cardCadastroMercadoria').scrollIntoView({ behavior: 'smooth' }), 150);
+    }
+
+    function excluirMercadoria(id) {
+      const item = mercadorias.find(m => m.id === id);
+      if (!item) return;
+
+      const usada = clientes.some(c => c.mercadoriaId === id);
+      if (usada && !confirm('Essa mercadoria já aparece em vendas. Excluir mesmo assim? O histórico do cliente será mantido.')) return;
+      if (!confirm(`Excluir ${item.nome} | Tam. ${item.tamanho}?`)) return;
+
+      mercadorias = mercadorias.filter(m => m.id !== id);
+      salvarTudo();
+      renderizarTudo();
+    }
+
+    function limparFormularioMercadoria() {
+      ['editMercadoriaId','nome','precoCompra','precoVenda','margemCadastro','markupCadastro','lucroCadastro','precoSugeridoCadastro','quantidade','vendaSemanal'].forEach(id => qs(id).value = '');
+      qs('btnSalvarMercadoria').textContent = 'Salvar mercadoria';
+      qs('alertaCadastroPreco').classList.add('hidden');
+      atualizarSelectTamanhoMercadoria();
+    }
+
+    function statusEstoque(item) {
+      const qtd = Number(item.quantidade || 0);
+      const semanal = Math.max(1, Number(item.vendaSemanal || 0));
+      if (qtd <= 0) return { texto: 'Zerado', classe: 'status-danger' };
+      if (qtd <= semanal) return { texto: 'Baixo', classe: 'status-warn' };
+      return { texto: 'OK', classe: 'status-ok' };
+    }
+
+    function renderizarMercadorias() {
+      const tabela = qs('tabelaMercadorias');
+      const mobile = qs('mercadoriasMobile');
+      const busca = (qs('busca')?.value || '').toLowerCase();
+      const filtroTipo = qs('filtroTipo')?.value || 'Todos';
+      const filtroEstoque = qs('filtroEstoque')?.value || 'todos';
+
+      let lista = mercadorias.filter(item => {
+        const texto = `${item.nome} ${item.tipo} ${item.tamanho}`.toLowerCase();
+        const status = statusEstoque(item).texto.toLowerCase();
+        if (!texto.includes(busca)) return false;
+        if (filtroTipo !== 'Todos' && item.tipo !== filtroTipo) return false;
+        if (filtroEstoque === 'disponivel' && item.quantidade <= 0) return false;
+        if (filtroEstoque === 'baixo' && status !== 'baixo') return false;
+        if (filtroEstoque === 'zerado' && status !== 'zerado') return false;
+        return true;
+      });
+
+      tabela.innerHTML = '';
+      mobile.innerHTML = '';
+
+      if (!lista.length) {
+        tabela.innerHTML = '<tr><td colspan="10">Nenhuma mercadoria encontrada.</td></tr>';
+        mobile.innerHTML = '<div class="empty-state">Nenhuma mercadoria encontrada.</div>';
+        return;
+      }
+
+      lista.forEach(item => {
+        const lucro = item.precoVenda - item.precoCompra;
+        const margem = item.precoVenda > 0 ? (lucro / item.precoVenda) * 100 : 0;
+        const st = statusEstoque(item);
+        const acoes = `
+          <details class="actions-dropdown">
+            <summary>Ações</summary>
+            <div class="actions-menu">
+              <button class="btn-gold" onclick="editarMercadoria('${item.id}')">Editar</button>
+              <button class="btn-red" onclick="excluirMercadoria('${item.id}')">Excluir</button>
+            </div>
+          </details>`;
+
+        tabela.innerHTML += `
+          <tr>
+            <td>${escapeHTML(item.nome)}</td>
+            <td><span class="tag">${escapeHTML(item.tipo)}</span></td>
+            <td><span class="tag">${escapeHTML(item.tamanho)}</span></td>
+            <td>${formatarMoeda(item.precoCompra)}</td>
+            <td>${formatarMoeda(item.precoVenda)}</td>
+            <td class="${lucro >= 0 ? 'status-ok' : 'status-danger'}">${formatarMoeda(lucro)}</td>
+            <td>${margem.toFixed(1)}%</td>
+            <td>${item.quantidade}</td>
+            <td class="${st.classe}">${st.texto}</td>
+            <td>${acoes}</td>
+          </tr>`;
+
+        mobile.innerHTML += `
+          <div class="mobile-item">
+            <strong>${escapeHTML(item.nome)}</strong><br>
+            Categoria: ${escapeHTML(item.tipo)} | Tam. ${escapeHTML(item.tamanho)}<br>
+            Estoque: <strong>${item.quantidade}</strong> | Venda: ${formatarMoeda(item.precoVenda)}<br>
+            Lucro: ${formatarMoeda(lucro)} | Margem: ${margem.toFixed(1)}%<br>
+            Status: <span class="${st.classe}">${st.texto}</span><br><br>
+            ${acoes}
+          </div>`;
+      });
+    }
+
+    function atualizarSelectEntrada() {
+      const select = qs('produtoEntrada');
+      if (!select) return;
+      select.innerHTML = '<option value="">Selecione o produto/tamanho</option>';
+      mercadorias.forEach(item => {
+        select.innerHTML += `<option value="${item.id}">${escapeHTML(item.nome)} | Tam. ${escapeHTML(item.tamanho)} | Estoque: ${item.quantidade}</option>`;
+      });
+    }
+
+    function calcularGastosCompra() {
+      const frete = normalizarNumero(qs('gastoFrete').value);
+      const combustivel = normalizarNumero(qs('gastoCombustivel').value);
+      const embalagem = normalizarNumero(qs('gastoEmbalagem').value);
+      const taxas = normalizarNumero(qs('gastoTaxas').value);
+      const totalGastos = frete + combustivel + embalagem + taxas;
+      qs('gastoTotalCompra').value = totalGastos > 0 ? totalGastos.toFixed(2) : '';
+      calcularValorUnitarioEntrada();
+    }
+
+    function calcularValorUnitarioEntrada() {
+      const quantidade = normalizarInteiro(qs('quantidadeEntrada').value);
+      const valorTotal = normalizarNumero(qs('valorTotalEntrada').value);
+      const gastos = normalizarNumero(qs('gastoTotalCompra').value);
+      const custoTotal = valorTotal + gastos;
+      const unitario = quantidade > 0 ? custoTotal / quantidade : 0;
+
+      qs('custoTotalComGastos').value = custoTotal > 0 ? custoTotal.toFixed(2) : '';
+      qs('valorCompraUnitEntrada').value = unitario > 0 ? unitario.toFixed(2) : '';
+      qs('precoSugerido40').value = unitario > 0 ? (unitario / 0.60).toFixed(2) : '';
+      calcularMargemEntrada();
+    }
+
+    function calcularMargemEntrada() {
+      const custo = normalizarNumero(qs('valorCompraUnitEntrada').value);
+      const venda = normalizarNumero(qs('valorVendaUnitEntrada').value);
+      const quantidade = normalizarInteiro(qs('quantidadeEntrada').value);
+      const alerta = qs('alertaPrecificacao');
+
+      if (custo <= 0 || venda <= 0) {
+        ['margemEntrada','markupEntrada','lucroPorPecaEntrada','lucroTotalEntrada'].forEach(id => qs(id).value = '');
+        alerta.classList.add('hidden');
+        return;
+      }
+
+      const lucro = venda - custo;
+      const lucroTotal = lucro * quantidade;
+      const margem = venda > 0 ? (lucro / venda) * 100 : 0;
+      const markup = custo > 0 ? (lucro / custo) * 100 : 0;
+
+      qs('margemEntrada').value = `${margem.toFixed(1)}%`;
+      qs('markupEntrada').value = `${markup.toFixed(1)}%`;
+      qs('lucroPorPecaEntrada').value = lucro.toFixed(2);
+      qs('lucroTotalEntrada').value = lucroTotal.toFixed(2);
+
+      alerta.classList.remove('hidden', 'price-good', 'price-low', 'price-loss');
+      if (lucro < 0) {
+        alerta.classList.add('price-loss');
+        alerta.innerHTML = `⚠️ PREJUÍZO: venda abaixo do custo real. Perda por peça: ${formatarMoeda(Math.abs(lucro))}.`;
+      } else if (margem < 20) {
+        alerta.classList.add('price-low');
+        alerta.innerHTML = `⚠️ Margem baixa: lucro por peça ${formatarMoeda(lucro)}, margem ${margem.toFixed(1)}%, markup ${markup.toFixed(1)}%.`;
+      } else {
+        alerta.classList.add('price-good');
+        alerta.innerHTML = `✅ Preço OK: lucro por peça ${formatarMoeda(lucro)}, lucro previsto no lote ${formatarMoeda(lucroTotal)}.`;
+      }
+    }
+
+    function adicionarEstoque() {
+      const id = qs('produtoEntrada').value;
+      const item = mercadorias.find(m => m.id === id);
+      const quantidade = normalizarInteiro(qs('quantidadeEntrada').value);
+      const valorTotal = normalizarNumero(qs('valorTotalEntrada').value);
+      const gastos = normalizarNumero(qs('gastoTotalCompra').value);
+      const venda = normalizarNumero(qs('valorVendaUnitEntrada').value);
+
+      if (!item) return alert('Selecione um produto existente.');
+      if (quantidade <= 0 || valorTotal <= 0 || venda <= 0) return alert('Informe quantidade, valor total da compra e preço de venda.');
+      const custoTotalReal = valorTotal + gastos;
+      const custoUnitario = custoTotalReal / quantidade;
+      if (venda <= custoUnitario) return alert('O preço de venda precisa ser maior que o custo real.');
+
+      const valorEstoqueAtual = item.precoCompra * item.quantidade;
+      const novaQuantidade = item.quantidade + quantidade;
+      item.precoCompra = novaQuantidade > 0 ? (valorEstoqueAtual + custoTotalReal) / novaQuantidade : custoUnitario;
+      item.precoVenda = venda;
+      item.quantidade = novaQuantidade;
+      item.updatedAt = new Date().toISOString();
+
+      limparEntradaEstoque();
+      salvarTudo();
+      renderizarTudo();
+      alert('Estoque atualizado com sucesso.');
+    }
+
+    function limparEntradaEstoque() {
+      ['produtoEntrada','quantidadeEntrada','valorTotalEntrada','gastoFrete','gastoCombustivel','gastoEmbalagem','gastoTaxas','gastoTotalCompra','custoTotalComGastos','valorCompraUnitEntrada','valorVendaUnitEntrada','margemEntrada','markupEntrada','precoSugerido40','lucroPorPecaEntrada','lucroTotalEntrada'].forEach(id => {
+        if (qs(id)) qs(id).value = '';
+      });
+      qs('alertaPrecificacao').classList.add('hidden');
+    }
+
+    function atualizarSelectClienteMercadoria() {
+      const select = qs('clienteMercadoria');
+      if (!select) return;
+
+      const atual = select.value;
+      const disponiveis = mercadorias.filter(item => item.quantidade > 0);
+      select.innerHTML = '<option value="">Selecione a mercadoria comprada</option>';
+
+      if (!disponiveis.length) {
+        select.innerHTML += '<option value="" disabled>Nenhuma mercadoria com estoque disponível</option>';
+      } else {
+        disponiveis.forEach(item => {
+          select.innerHTML += `<option value="${item.id}">${escapeHTML(item.nome)} | Tam. ${escapeHTML(item.tamanho)} | Estoque: ${item.quantidade}</option>`;
+        });
+      }
+
+      if (atual && disponiveis.some(item => item.id === atual)) select.value = atual;
+      renderizarProdutosVenda();
+    }
+
+    function renderizarProdutosVenda() {
+      const lista = qs('listaProdutosVenda');
+      const select = qs('clienteMercadoria');
+      if (!lista || !select) return;
+
+      const busca = (qs('buscaProdutoVenda')?.value || '').toLowerCase();
+      const produtos = mercadorias
+        .filter(item => item.quantidade > 0)
+        .filter(item => `${item.nome} ${item.tipo} ${item.tamanho}`.toLowerCase().includes(busca));
+
+      if (!produtos.length) {
+        lista.innerHTML = '<div class="empty-state">Nenhuma mercadoria com estoque disponível.</div>';
+        return;
+      }
+
+      lista.innerHTML = produtos.map(item => {
+        const ativo = item.id === select.value ? 'active' : '';
+        return `
+          <button type="button" class="product-option ${ativo}" onclick="selecionarMercadoriaVenda('${item.id}')">
+            <strong>${escapeHTML(item.nome)}</strong>
+            <small>Categoria: ${escapeHTML(item.tipo)} | Tam. ${escapeHTML(item.tamanho)} | Estoque: ${item.quantidade}</small><br>
+            <small>Venda: ${formatarMoeda(item.precoVenda)}</small>
+          </button>`;
+      }).join('');
+    }
+
+    function selecionarMercadoriaVenda(id) {
+      qs('clienteMercadoria').value = id;
+      preencherVendaCliente();
+      renderizarProdutosVenda();
+    }
+
+    function preencherVendaCliente() {
+      const id = qs('clienteMercadoria').value;
+      const item = mercadorias.find(m => m.id === id);
+      if (!item) {
+        qs('clienteValorPagar').value = '';
+        return;
+      }
+
+      if (!qs('clienteTipoModelo').value) qs('clienteTipoModelo').value = item.nome;
+      calcularVendaCliente();
+      renderizarProdutosVenda();
+    }
+
+    function calcularVendaCliente() {
+      const id = qs('clienteMercadoria').value;
+      const item = mercadorias.find(m => m.id === id);
+      const qtd = Math.max(1, normalizarInteiro(qs('clienteQuantidade').value));
+      if (!item) return;
+      qs('clienteValorPagar').value = (item.precoVenda * qtd).toFixed(2);
+      calcularRestanteCliente();
+    }
+
+    function calcularRestanteCliente() {
+      const total = normalizarNumero(qs('clienteValorPagar').value);
+      const pago = normalizarNumero(qs('clienteValorPago').value);
+      const restante = Math.max(total - pago, 0);
+      qs('clienteValorReceber').value = restante.toFixed(2);
+
+      if (total > 0 && restante === 0) qs('clienteStatusPagamento').value = 'Pago';
+      else if (pago > 0 && restante > 0) qs('clienteStatusPagamento').value = 'Parcial';
+      else if (total > 0 && pago === 0) qs('clienteStatusPagamento').value = 'Pendente';
+    }
+
+    function salvarCliente() {
+      const editId = qs('editClienteId').value;
+      const nome = qs('clienteNome').value.trim();
+      const contato = qs('clienteContato').value.trim();
+      const dataCompra = qs('clienteDataCompra').value;
+      const dataVencimento = qs('clienteDataVencimento').value;
+      const mercadoriaId = qs('clienteMercadoria').value;
+      const item = mercadorias.find(m => m.id === mercadoriaId);
+      const quantidade = Math.max(1, normalizarInteiro(qs('clienteQuantidade').value));
+      const tipoModelo = qs('clienteTipoModelo').value.trim();
+      const valorPagar = normalizarNumero(qs('clienteValorPagar').value);
+      const valorPago = normalizarNumero(qs('clienteValorPago').value);
+      const valorReceber = normalizarNumero(qs('clienteValorReceber').value);
+      const status = qs('clienteStatusPagamento').value;
+      const baixarEstoque = qs('baixarEstoqueVenda').checked;
+
+      if (!nome || !contato || !dataCompra || !item || !tipoModelo || valorPagar <= 0) {
+        return alert('Preencha cliente, WhatsApp, data, mercadoria, modelo e valor.');
+      }
+
+      const antigo = editId ? clientes.find(c => c.id === editId) : null;
+
+      if (antigo?.estoqueBaixado) {
+        const itemAntigo = mercadorias.find(m => m.id === antigo.mercadoriaId);
+        if (itemAntigo) itemAntigo.quantidade += antigo.quantidade || 1;
+      }
+
+      if (baixarEstoque && item.quantidade < quantidade) {
+        if (antigo?.estoqueBaixado) {
+          const itemAntigo = mercadorias.find(m => m.id === antigo.mercadoriaId);
+          if (itemAntigo) itemAntigo.quantidade -= antigo.quantidade || 1;
+        }
+        return alert(`Estoque insuficiente. Disponível: ${item.quantidade}`);
+      }
+
+      const custoTotal = item.precoCompra * quantidade;
+      const lucroReal = valorPagar - custoTotal;
+
+      if (lucroReal < 0 && !confirm('⚠️ Essa venda ficará abaixo do custo. Deseja salvar mesmo assim?')) {
+        if (antigo?.estoqueBaixado) {
+          const itemAntigo = mercadorias.find(m => m.id === antigo.mercadoriaId);
+          if (itemAntigo) itemAntigo.quantidade -= antigo.quantidade || 1;
+        }
+        return;
+      }
+
+      if (baixarEstoque) item.quantidade -= quantidade;
+
+      const cliente = {
+        id: antigo?.id || uid('cli'),
+        nome,
+        contato,
+        dataCompra,
+        dataVencimento,
+        mercadoriaId: item.id,
+        mercadoria: `${item.nome} - ${item.tipo}`,
+        tamanhoCompra: item.tamanho,
+        quantidade,
+        tipoModelo,
+        valorPagar,
+        valorPago,
+        valorReceber,
+        status,
+        custoTotal,
+        lucroReal,
+        estoqueBaixado: baixarEstoque,
+        createdAt: antigo?.createdAt || new Date().toISOString()
+      };
+
+      if (antigo) clientes = clientes.map(c => c.id === editId ? cliente : c);
+      else clientes.push(cliente);
+
+      salvarTudo();
+      limparCliente();
+      renderizarTudo();
+      qs('formClienteCard').classList.add('hidden');
+      alert('Venda salva com sucesso.');
+    }
+
+    function editarCliente(id) {
+      const c = clientes.find(cli => cli.id === id);
+      if (!c) return;
+
+      qs('editClienteId').value = c.id;
+      qs('clienteNome').value = c.nome;
+      qs('clienteContato').value = c.contato;
+      qs('clienteDataCompra').value = c.dataCompra;
+      qs('clienteDataVencimento').value = c.dataVencimento || '';
+      qs('clienteMercadoria').value = c.mercadoriaId || '';
+      qs('clienteQuantidade').value = c.quantidade || 1;
+      qs('clienteTipoModelo').value = c.tipoModelo || '';
+      qs('clienteValorPagar').value = c.valorPagar || 0;
+      qs('clienteValorPago').value = c.valorPago || 0;
+      qs('clienteValorReceber').value = c.valorReceber || 0;
+      qs('clienteStatusPagamento').value = c.status || 'Pendente';
+      qs('baixarEstoqueVenda').checked = false;
+      qs('btnSalvarCliente').textContent = 'Atualizar venda';
+      qs('formClienteCard').classList.remove('hidden');
+      renderizarProdutosVenda();
+      mostrarAba('clientes');
+    }
+
+    function excluirCliente(id) {
+      const c = clientes.find(cli => cli.id === id);
+      if (!c) return;
+
+      if (!confirm(`Excluir venda de ${c.nome}?`)) return;
+
+      if (c.estoqueBaixado) {
+        const item = mercadorias.find(m => m.id === c.mercadoriaId);
+        if (item && confirm('Deseja devolver essa quantidade ao estoque?')) {
+          item.quantidade += c.quantidade || 1;
+        }
+      }
+
+      clientes = clientes.filter(cli => cli.id !== id);
+      salvarTudo();
+      renderizarTudo();
+    }
+
+    function limparCliente() {
+      ['editClienteId','clienteNome','clienteContato','clienteDataCompra','clienteDataVencimento','clienteMercadoria','buscaProdutoVenda','clienteTipoModelo','clienteValorPagar','clienteValorPago','clienteValorReceber'].forEach(id => {
+        if (qs(id)) qs(id).value = '';
+      });
+      qs('clienteQuantidade').value = 1;
+      qs('clienteStatusPagamento').value = 'Pago';
+      qs('baixarEstoqueVenda').checked = true;
+      qs('btnSalvarCliente').textContent = 'Salvar venda';
+      renderizarProdutosVenda();
+    }
+
+    function verificarVencimento(dataVencimento, valorReceber, status) {
+      if (!dataVencimento || Number(valorReceber || 0) <= 0 || status === 'Pago') return 'Sem alerta';
+      const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+      const vencimento = new Date(`${dataVencimento}T00:00:00`);
+      const dias = Math.ceil((vencimento - hoje) / (1000 * 60 * 60 * 24));
+      if (dias < 0) return 'Vencido';
+      if (dias === 0) return 'Vence hoje';
+      if (dias <= 7) return 'Vence em até 7 dias';
+      return 'Em dia';
+    }
+
+    function classeAlerta(alerta) {
+      if (alerta === 'Vencido' || alerta === 'Vence hoje') return 'status-danger';
+      if (alerta === 'Vence em até 7 dias') return 'status-warn';
+      return 'status-ok';
+    }
+
+    function renderizarClientes() {
+      const tabela = qs('tabelaClientes');
+      const mobile = qs('clientesMobile');
+      const busca = (qs('buscaCliente')?.value || '').toLowerCase();
+      const filtro = qs('filtroPagamento')?.value || 'todos';
+
+      let lista = clientes.filter(c => {
+        const alerta = verificarVencimento(c.dataVencimento, c.valorReceber, c.status);
+        const texto = `${c.nome} ${c.contato} ${c.mercadoria} ${c.tipoModelo}`.toLowerCase();
+        if (!texto.includes(busca)) return false;
+        if (filtro === 'todos') return true;
+        if (filtro === 'vencidos') return alerta === 'Vencido';
+        return c.status === filtro;
+      });
+
+      tabela.innerHTML = '';
+      mobile.innerHTML = '';
+
+      if (!lista.length) {
+        tabela.innerHTML = '<tr><td colspan="13">Nenhum cliente encontrado.</td></tr>';
+        mobile.innerHTML = '<div class="empty-state">Nenhum cliente encontrado.</div>';
+        return;
+      }
+
+      lista.forEach(c => {
+        const alerta = verificarVencimento(c.dataVencimento, c.valorReceber, c.status);
+        const acoes = renderAcoesCliente(c.id);
+
+        tabela.innerHTML += `
+          <tr>
+            <td>${escapeHTML(c.nome)}</td>
+            <td>${escapeHTML(c.contato)}</td>
+            <td>${escapeHTML(c.dataCompra)}</td>
+            <td>${escapeHTML(c.dataVencimento || '-')}</td>
+            <td>${escapeHTML(c.mercadoria)}</td>
+            <td><span class="tag">${escapeHTML(c.tamanhoCompra || '-')}</span></td>
+            <td>${c.quantidade || 1}</td>
+            <td>${formatarMoeda(c.valorPagar)}</td>
+            <td>${formatarMoeda(c.valorPago)}</td>
+            <td>${formatarMoeda(c.valorReceber)}</td>
+            <td><span class="tag">${escapeHTML(c.status)}</span></td>
+            <td class="${classeAlerta(alerta)}">${alerta}</td>
+            <td>${acoes}</td>
+          </tr>`;
+
+        mobile.innerHTML += `
+          <div class="mobile-item">
+            <strong>${escapeHTML(c.nome)}</strong><br>
+            Produto: ${escapeHTML(c.mercadoria)} | Tam. ${escapeHTML(c.tamanhoCompra || '-')}<br>
+            Total: ${formatarMoeda(c.valorPagar)} | Pago: ${formatarMoeda(c.valorPago)}<br>
+            Falta: ${formatarMoeda(c.valorReceber)} | Status: ${escapeHTML(c.status)}<br>
+            Alerta: <span class="${classeAlerta(alerta)}">${alerta}</span><br><br>
+            ${acoes}
+          </div>`;
+      });
+    }
+
+    function renderAcoesCliente(id) {
+      return `
+        <details class="actions-dropdown">
+          <summary>Ações</summary>
+          <div class="actions-menu">
+            <button class="btn-whats" onclick="abrirWhatsappCliente('${id}')">WhatsApp</button>
+            <button class="btn-gold" onclick="gerarReciboWhatsApp('${id}')">Recibo</button>
+            <button class="btn-green" onclick="marcarComoPago('${id}')">Pago</button>
+            <button onclick="cobrarWhatsapp('${id}')">Cobrar</button>
+            <button class="btn-purple" onclick="editarCliente('${id}')">Editar</button>
+            <button class="btn-red" onclick="excluirCliente('${id}')">Excluir</button>
+          </div>
+        </details>`;
+    }
+
+    function renderizarAlertas() {
+      const linhas = clientes.filter(c => ['Vencido', 'Vence hoje', 'Vence em até 7 dias'].includes(verificarVencimento(c.dataVencimento, c.valorReceber, c.status)));
+      const tabelas = [qs('tabelaAlertas'), qs('homeAlertasTabela')];
+      const mobiles = [qs('alertasMobile'), qs('homeAlertasMobile')];
+
+      tabelas.forEach(tabela => {
+        tabela.innerHTML = '';
+        if (!linhas.length) {
+          tabela.innerHTML = '<tr><td colspan="6">Nenhum pagamento vencido ou próximo.</td></tr>';
+          return;
+        }
+        linhas.forEach(c => {
+          const alerta = verificarVencimento(c.dataVencimento, c.valorReceber, c.status);
+          tabela.innerHTML += `
+            <tr>
+              <td>${escapeHTML(c.nome)}</td>
+              <td>${escapeHTML(c.contato)}</td>
+              <td>${escapeHTML(c.dataVencimento || '-')}</td>
+              <td>${formatarMoeda(c.valorReceber)}</td>
+              <td class="${classeAlerta(alerta)}">${alerta}</td>
+              <td><button class="btn-whats btn-small" onclick="cobrarWhatsapp('${c.id}')">Cobrar</button></td>
+            </tr>`;
+        });
+      });
+
+      mobiles.forEach(mobile => {
+        mobile.innerHTML = '';
+        if (!linhas.length) {
+          mobile.innerHTML = '<div class="empty-state">Nenhum pagamento vencido ou próximo.</div>';
+          return;
+        }
+        linhas.forEach(c => {
+          const alerta = verificarVencimento(c.dataVencimento, c.valorReceber, c.status);
+          mobile.innerHTML += `
+            <div class="mobile-item">
+              <strong>${escapeHTML(c.nome)}</strong><br>
+              Vencimento: ${escapeHTML(c.dataVencimento || '-')}<br>
+              Valor: ${formatarMoeda(c.valorReceber)}<br>
+              Status: <span class="${classeAlerta(alerta)}">${alerta}</span><br><br>
+              <button class="btn-whats" onclick="cobrarWhatsapp('${c.id}')">Cobrar no WhatsApp</button>
+            </div>`;
+        });
+      });
+    }
+
+    function normalizarNumeroWhatsApp(contato) {
+      let numero = String(contato || '').replace(/\D/g, '');
+      if (!numero) return '';
+      if (numero.startsWith('55')) return numero;
+      return '55' + numero;
+    }
+
+    function abrirMensagemWhatsApp(contato, mensagem) {
+      const numero = normalizarNumeroWhatsApp(contato);
+      if (!numero) return alert('Contato inválido para WhatsApp.');
+      window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`, '_blank');
+    }
+
+    function abrirWhatsappCliente(id) {
+      const c = clientes.find(cli => cli.id === id);
+      if (!c) return;
+      abrirMensagemWhatsApp(c.contato, `Olá ${c.nome}, tudo bem? Estou entrando em contato sobre sua compra na HB Story.`);
+    }
+
+    function gerarReciboWhatsApp(id) {
+      const c = clientes.find(cli => cli.id === id);
+      if (!c) return;
+
+      const mensagem = `🧾 *RECIBO - HB STORY*
+
+Cliente: ${c.nome}
+Produto: ${c.mercadoria}
+Tamanho: ${c.tamanhoCompra || '-'}
+Modelo: ${c.tipoModelo || '-'}
+Quantidade: ${c.quantidade || 1}
+Data da compra: ${c.dataCompra}
+
+Valor total: ${formatarMoeda(c.valorPagar || 0)}
+Valor pago: ${formatarMoeda(c.valorPago || 0)}
+Restante: ${formatarMoeda(c.valorReceber || 0)}
+Status: ${c.status}
+
+Obrigado pela preferência! 💙✨`;
+
+      abrirMensagemWhatsApp(c.contato, mensagem);
+    }
+
+    function marcarComoPago(id) {
+      const c = clientes.find(cli => cli.id === id);
+      if (!c) return;
+
+      c.valorPago = c.valorPagar;
+      c.valorReceber = 0;
+      c.status = 'Pago';
+      salvarTudo();
+      renderizarTudo();
+
+      const mensagem = `🧾 *CONFIRMAÇÃO DE PAGAMENTO - HB STORY*
+
+Olá ${c.nome}, pagamento confirmado com sucesso.
+
+Produto: ${c.mercadoria}
+Tamanho: ${c.tamanhoCompra || '-'}
+Quantidade: ${c.quantidade || 1}
+
+Valor total: ${formatarMoeda(c.valorPagar || 0)}
+Valor pago: ${formatarMoeda(c.valorPago || 0)}
+Restante: ${formatarMoeda(c.valorReceber || 0)}
+Status: Pago
+
+Obrigado pela preferência! 💙✨`;
+
+      abrirMensagemWhatsApp(c.contato, mensagem);
+    }
+
+    function cobrarWhatsapp(id) {
+      const c = clientes.find(cli => cli.id === id);
+      if (!c) return;
+
+      const mensagem = `Olá ${c.nome}, tudo bem?
+
+Passando para lembrar sobre o pagamento da sua compra na HB Story.
+
+Produto: ${c.mercadoria}
+Tamanho: ${c.tamanhoCompra || '-'}
+Valor pendente: ${formatarMoeda(c.valorReceber || 0)}
+Vencimento: ${c.dataVencimento || '-'}
+
+Qualquer dúvida, fico à disposição.`;
+
+      abrirMensagemWhatsApp(c.contato, mensagem);
+    }
+
+    function baixarArquivo(nomeArquivo, conteudo, tipo) {
+      const blob = new Blob([conteudo], { type: tipo });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = nomeArquivo;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+    }
+
+    function escaparCSV(valor) {
+      const texto = String(valor ?? '');
+      if (texto.includes(';') || texto.includes('"') || texto.includes('\n') || texto.includes('\r')) {
+        return `"${texto.replace(/"/g, '""')}"`;
+      }
+      return texto;
+    }
+
+    function linhaCSV(campos) {
+      return campos.map(escaparCSV).join(';') + '\n';
+    }
+
+    function dividirLinhaCSV(linha) {
+      const campos = [];
+      let atual = '';
+      let dentroAspas = false;
+
+      for (let i = 0; i < linha.length; i++) {
+        const char = linha[i];
+        const prox = linha[i + 1];
+
+        if (char === '"' && dentroAspas && prox === '"') {
+          atual += '"';
+          i++;
+        } else if (char === '"') {
+          dentroAspas = !dentroAspas;
+        } else if (char === ';' && !dentroAspas) {
+          campos.push(atual);
+          atual = '';
+        } else {
+          atual += char;
+        }
+      }
+
+      campos.push(atual);
+      return campos;
+    }
+
+    function numeroCSV(valor) {
+      let texto = String(valor ?? '').trim();
+      if (!texto) return 0;
+      texto = texto.replace('R$', '').replace(/%/g, '').replace(/\s/g, '');
+      if (texto.includes(',')) texto = texto.replace(/\./g, '').replace(',', '.');
+      texto = texto.replace(/[^0-9.-]/g, '');
+      return parseFloat(texto) || 0;
+    }
+
+    function exportarCSV() {
+      let csv = '\uFEFF';
+
+      csv += linhaCSV(['TIPO', 'ID', 'Produto/Modelo', 'Categoria', 'Tamanho', 'Custo', 'Venda', 'Estoque', 'Venda Semanal', 'Lucro Unitário', 'Margem']);
+      mercadorias.forEach(item => {
+        const lucro = item.precoVenda - item.precoCompra;
+        const margem = item.precoVenda > 0 ? (lucro / item.precoVenda) * 100 : 0;
+        csv += linhaCSV([
+          'Mercadoria',
+          item.id,
+          item.nome,
+          item.tipo,
+          item.tamanho,
+          item.precoCompra.toFixed(2).replace('.', ','),
+          item.precoVenda.toFixed(2).replace('.', ','),
+          item.quantidade,
+          item.vendaSemanal,
+          lucro.toFixed(2).replace('.', ','),
+          `${margem.toFixed(2).replace('.', ',')}%`
+        ]);
+      });
+
+      csv += '\n';
+
+      csv += linhaCSV(['TIPO', 'ID', 'Cliente', 'Contato', 'Data Compra', 'Vencimento', 'Mercadoria ID', 'Mercadoria', 'Tamanho', 'Quantidade', 'Modelo', 'Valor Total', 'Valor Pago', 'Valor Receber', 'Status']);
+      clientes.forEach(c => {
+        csv += linhaCSV([
+          'Cliente',
+          c.id,
+          c.nome,
+          c.contato,
+          c.dataCompra,
+          c.dataVencimento || '',
+          c.mercadoriaId || '',
+          c.mercadoria || '',
+          c.tamanhoCompra || '',
+          c.quantidade || 1,
+          c.tipoModelo || '',
+          Number(c.valorPagar || 0).toFixed(2).replace('.', ','),
+          Number(c.valorPago || 0).toFixed(2).replace('.', ','),
+          Number(c.valorReceber || 0).toFixed(2).replace('.', ','),
+          c.status || ''
+        ]);
+      });
+
+      baixarArquivo(`hb_story_${hojeISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+    }
+
+    function importarCSV(event) {
+      const arquivo = event.target.files[0];
+      if (!arquivo) return;
+
+      const leitor = new FileReader();
+
+      leitor.onload = e => {
+        try {
+          const texto = String(e.target.result || '').replace(/^\uFEFF/, '');
+          const linhas = texto.split(/\r?\n/).filter(linha => linha.trim() !== '');
+          if (!linhas.length) return alert('CSV vazio.');
+
+          if (!confirm('Importar este CSV e substituir os dados atuais?')) {
+            event.target.value = '';
+            return;
+          }
+
+          let secao = '';
+          const novasMercadorias = [];
+          const novosClientes = [];
+
+          linhas.forEach(linha => {
+            const campos = dividirLinhaCSV(linha);
+            const tipoLinha = (campos[0] || '').trim();
+
+            if (tipoLinha === 'TIPO' && (campos[2] || '').includes('Produto')) {
+              secao = 'mercadorias';
+              return;
+            }
+
+            if (tipoLinha === 'TIPO' && (campos[2] || '') === 'Cliente') {
+              secao = 'clientes';
+              return;
+            }
+
+            if (tipoLinha === 'Mercadoria' && secao === 'mercadorias') {
+              const item = {
+                id: campos[1] || uid('merc'),
+                nome: campos[2] || '',
+                tipo: campos[3] || '',
+                tamanho: campos[4] || 'Único',
+                precoCompra: numeroCSV(campos[5]),
+                precoVenda: numeroCSV(campos[6]),
+                quantidade: parseInt(numeroCSV(campos[7])) || 0,
+                vendaSemanal: parseInt(numeroCSV(campos[8])) || 0,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              };
+              if (item.nome && item.tipo) novasMercadorias.push(item);
+            }
+
+            if (tipoLinha === 'Cliente' && secao === 'clientes') {
+              const cliente = {
+                id: campos[1] || uid('cli'),
+                nome: campos[2] || '',
+                contato: campos[3] || '',
+                dataCompra: campos[4] || hojeISO(),
+                dataVencimento: campos[5] || '',
+                mercadoriaId: campos[6] || '',
+                mercadoria: campos[7] || '',
+                tamanhoCompra: campos[8] || '',
+                quantidade: parseInt(numeroCSV(campos[9])) || 1,
+                tipoModelo: campos[10] || '',
+                valorPagar: numeroCSV(campos[11]),
+                valorPago: numeroCSV(campos[12]),
+                valorReceber: numeroCSV(campos[13]),
+                status: campos[14] || 'Pendente',
+                custoTotal: 0,
+                lucroReal: 0,
+                estoqueBaixado: false,
+                createdAt: new Date().toISOString()
+              };
+              if (cliente.nome) novosClientes.push(cliente);
+            }
+          });
+
+          mercadorias = novasMercadorias;
+          clientes = novosClientes;
+
+          tipos = [...new Set([...tipos, ...mercadorias.map(item => item.tipo).filter(Boolean)])];
+          mercadorias.forEach(item => {
+            if (!tamanhosPorTipo[item.tipo]) tamanhosPorTipo[item.tipo] = [];
+            if (item.tamanho && !tamanhosPorTipo[item.tipo].includes(item.tamanho)) tamanhosPorTipo[item.tipo].push(item.tamanho);
+          });
+
+          salvarTudo();
+          normalizarDados();
+          renderizarTudo();
+
+          alert('CSV importado com sucesso.');
+          event.target.value = '';
+        } catch (erro) {
+          console.error(erro);
+          alert('Erro ao importar CSV. Use um arquivo gerado por este sistema.');
+          event.target.value = '';
+        }
+      };
+
+      leitor.readAsText(arquivo, 'UTF-8');
+    }
+
+    function exportarBackup() {
+      const dados = { versao: 'hb-story-2026-final', tipos, tamanhosPorTipo, mercadorias, clientes, exportadoEm: new Date().toISOString() };
+      baixarArquivo(`backup_hb_story_${hojeISO()}.json`, JSON.stringify(dados, null, 2), 'application/json');
+    }
+
+    function importarBackup(event) {
+      const arquivo = event.target.files[0];
+      if (!arquivo) return;
+
+      const leitor = new FileReader();
+
+      leitor.onload = e => {
+        try {
+          const dados = JSON.parse(e.target.result);
+          if (!confirm('Restaurar este backup e substituir os dados atuais?')) {
+            event.target.value = '';
+            return;
+          }
+
+          tipos = dados.tipos || tipos;
+          tamanhosPorTipo = dados.tamanhosPorTipo || tamanhosPorTipo;
+          mercadorias = dados.mercadorias || [];
+          clientes = dados.clientes || [];
+
+          normalizarDados();
+          renderizarTudo();
+          alert('Backup restaurado com sucesso.');
+          event.target.value = '';
+        } catch {
+          alert('Erro ao restaurar backup.');
+          event.target.value = '';
+        }
+      };
+
+      leitor.readAsText(arquivo);
+    }
+
+    function renderizarTudo() {
+      atualizarTipos();
+      atualizarSelectEntrada();
+      atualizarSelectClienteMercadoria();
+      renderizarResumo();
+      renderizarMercadorias();
+      renderizarClientes();
+      renderizarAlertas();
+      renderizarProdutosVenda();
+    }
+
+    normalizarDados();
+    renderizarTudo();
+    mostrarAba('inicio');
+  </script>
+</body>
+</html>
